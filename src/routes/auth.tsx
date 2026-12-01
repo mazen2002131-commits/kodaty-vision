@@ -10,6 +10,10 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { title: "دخول — Kodaty" },
       { name: "description", content: "سجّل الدخول إلى مساحة عمل Kodaty لإدارة مبيعات التراخيص الرقمية." },
+      { property: "og:title", content: "دخول إلى Kodaty" },
+      { property: "og:description", content: "تسجيل الدخول إلى مساحة عمل Kodaty لإدارة مبيعات التراخيص الرقمية." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -47,8 +51,14 @@ function AuthPage() {
         if (error) throw error;
         navigate({ to: "/" });
       }
-    } catch (err: any) {
-      setError(err?.message ?? "حدث خطأ غير متوقع");
+    } catch (err: unknown) {
+      const failedToFetch =
+        typeof err === "object" && err !== null && "message" in err && err.message === "Failed to fetch";
+      if (failedToFetch) {
+        setError("خدمة تسجيل الدخول غير متاحة حاليًا. أعد ربط خدمة الحسابات بالمشروع من الإعدادات ثم حاول مرة أخرى.");
+      } else {
+        setError(err instanceof Error ? err.message : "حدث خطأ غير متوقع");
+      }
     } finally {
       setBusy(false);
     }
